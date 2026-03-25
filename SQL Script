@@ -1,1 +1,158 @@
+```sql
+SELECT TOP (1000) [ID]
+      ,[CustomerName]
+      ,[OrderID]
+      ,[Order_Date]
+      ,[Product]
+      ,[Category]
+      ,[Quantity]
+      ,[Price]
+      ,[Payment_Method]
+      ,[Status]
+      ,[Sales]
+  FROM [Portfolio Project].[dbo].[ecommerce_sales]
+  SELECT DISTINCT 
+  [CustomerName]
+  FROM ecommerce_sales
+  SELECT
+  COUNT(OrderID)
+  FROM ecommerce_sales
 
+  SELECT*FROM ecommerce_sales
+
+  --Get total prices by catogory 
+  SELECT
+Category,
+SUM(Price) AS PricebyCategory
+FROM ecommerce_sales
+Group BY Category
+
+--Convert all Category into lowercase
+SELECT
+	Category,
+	[Product],
+LOWER(Category) Category1,
+LOWER([Product]) AS Product1
+FROM ecommerce_sales
+
+--Select all products with nulls
+SELECT*FROM ecommerce_sales
+SELECT
+[ CustomerName],
+OrderID
+FROM ecommerce_sales$
+WHERE Quantity IS NULL
+
+--Convert the negative values to positive in the total column
+UPDATE ecommerce_sales
+SET Sales = ABS(Sales)
+FROM ecommerce_sales
+
+--Find the total amount accross all orders
+SELECT
+[Product],
+SUM(Sales) AS Total_Sales
+FROM ecommerce_sales
+GROUP BY [Product]
+
+/*Find the total sales for each product
+additionally provide details such as orderid and order date*/
+
+SELECT
+	OrderID,
+	Order_Date,
+	[Product],
+SUM(Sales) OVER(PARTITION BY [Product ]) TotalByProduct
+FROM ecommerce_sales
+
+/*Find the total sales accross all orders
+additionally provide details such as orderid and order date*/
+
+SELECT
+OrderID,
+Order_Date,
+Product,
+[Status],
+Sales,
+SUM(Sales) OVER() TotalSales,
+SUM(Sales) OVER(PARTITION BY Product) SalesByProduct,
+SUM(Sales) OVER(PARTITION BY Product, [Status]) TotalByStatusandProduct
+FROM ecommerce_sales
+
+--Rename column 'Total' to 'Sales' and Product
+EXEC sp_rename 
+    'dbo.ecommerce_sales.Total', 
+    'Sales', 
+    'COLUMN';
+SELECT*FROM ecommerce_sales
+
+EXEC sp_rename 
+    'dbo.ecommerce_sales. Product', 
+    'Product', 
+    'COLUMN';
+
+EXEC sp_rename 
+    'dbo.ecommerce_sales. Customer_Name', 
+    'CustomerName', 
+    'COLUMN';
+EXEC sp_rename 
+    'dbo.ecommerce_sales.Order_ID', 
+    'OrderID', 
+    'COLUMN';
+
+
+/*Rank each order based on their sales from the highest to the lowest
+additionaly provide details such as OrderId,Order date*/
+
+SELECT
+OrderID,
+Order_Date,
+Sales,
+RANK() OVER(ORDER BY Sales DESC) RankSales
+FROM ecommerce_sales
+WHERE Sales IS NOT NULL
+
+--Find the Average sales: Here I handled the NULLs using COALESCE in order to get the actual average 
+SELECT
+OrderID,
+Order_Date,
+Sales,
+COALESCE(Sales,0) Sales2,
+AVG(Sales) OVER() Avgsales,
+AVG(COALESCE(Sales,0)) OVER() AVG_Sales
+FROM ecommerce_sales
+
+--Remove the negative values on quantity
+UPDATE ecommerce_sales
+SET Quantity = ABS(Quantity)
+FROM ecommerce_sales
+
+SELECT
+Quantity,
+AVG(COALESCE(Quantity,0)) OVER() AvgQuantity
+FROM ecommerce_sales
+
+SELECT
+Quantity,
+Price,
+Sales
+FROM ecommerce_sales
+
+--Find the total sales by product
+SELECT
+Product,
+SUM(Sales) AS SalesByProduct
+FROM ecommerce_sales
+GROUP BY Product
+ORDER BY SUM(Sales) DESC
+--Find the total sales by category
+SELECT
+Category,
+SUM(Sales) SalesByCategory
+FROM ecommerce_sales
+GROUP BY Category
+ORDER BY SUM(Sales) DESC
+
+--Count the number of sales made
+SELECT COUNT(OrderID) FROM ecommerce_sales
+```
